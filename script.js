@@ -8,7 +8,7 @@ const LG='<div class="lg"><span><i style="background:#3D9297"></i>Sobre el prome
 const METHODS=['Efectivo','Tarjeta de débito','Tarjeta de crédito','QR','Transferencia','Otros'];
 const sv=p=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const ICONS={inicio:sv('<path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/>'),mov:sv('<path d="M7 4h10v16l-2.5-1.8L12 20l-2.5-1.8L7 20z"/><path d="M10 9h4M10 13h4"/>'),stats:sv('<path d="M5 20V11M12 20V4M19 20v-6"/>'),metas:sv('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'),mas:sv('<path d="M5 7h14M5 12h14M5 17h14"/>'),eye:sv('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),eyeoff:sv('<path d="M3 3l18 18"/><path d="M10.6 5.1A9.6 9.6 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4M6.5 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.6 0 3-.4 4.2-1"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/>')};
-const NAVS=[['inicio','inicio','Inicio','#111'],['mov','mov','Movimientos','#A31B2E'],['stats','stats','Estadísticas','#3D9297'],['metas','metas','Metas','#18A66A'],['mas','mas','Más','#92704F']];
+const NAVS=[['inicio','inicio','Inicio','#336B75'],['mov','mov','Movimientos','#a31b2e'],['stats','stats','Estadísticas','#3D9297'],['metas','metas','Metas','#18A66A'],['mas','mas','Más','#92704F']];
 let hide=localStorage.getItem('fp_hide')==='1',hr=30;
 const mny=n=>hide?'Bs •••':fmt(n);
 function toggleHide(){hide=!hide;localStorage.setItem('fp_hide',hide?'1':'0');render()}window.toggleHide=toggleHide;
@@ -44,7 +44,8 @@ function demo(){const mv=[],now=new Date();let s=7;const rnd=()=>(s=(s*9301+4929
 function empty(){return {accounts:[{id:'a1',name:'Efectivo',initial:0},{id:'a2',name:'Banco',initial:0},{id:'a3',name:'Caja de ahorros',initial:0}],moves:[],budgets:{},goals:[],demo:false}}
 /* ---------- navegación ---------- */
 function go(t){tab=t;render()}window.go=go;
-function render(){charts.forEach(c=>c.destroy());charts=[];
+window.toggleDark=()=>{const d=document.documentElement.classList.toggle('oscuro');try{localStorage.setItem('fp-oscuro',d?'1':'0')}catch(e){}$('meta[name=theme-color]').content=d?'#000000':'#0b0b0c';render()};
+function render(){charts.forEach(c=>c.destroy());charts=[];Chart.defaults.color=document.documentElement.classList.contains('oscuro')?'#9aa3ad':'#5B6B7A';Chart.defaults.font.family="'Winky Sans','Trebuchet MS',sans-serif";
  $('#nav').innerHTML=NAVS.map(n=>`<button class="${tab===n[0]?'on':''}" style="--c:${n[3]}" onclick="go('${n[0]}')"><span>${ICONS[n[1]]}</span>${n[2]}</button>`).join('');
  ({inicio:vInicio,mov:vMov,stats:vStats,metas:vMetas,mas:vMas})[tab]();window.scrollTo(0,0)}
 const perSel=()=>`<select onchange="per=this.value;render()">${[['today','Hoy'],['week','Esta semana'],['month','Este mes'],['3m','Últimos 3 meses'],['year','Este año']].map(p=>`<option value="${p[0]}" ${per===p[0]?'selected':''}>${p[1]}</option>`).join('')}</select>`;
@@ -64,19 +65,19 @@ function vInicio(){const mr=range('month'),M=S.moves.filter(m=>inR(m,mr)),tr=ran
  <div class="card"><div class="mu">🐷 Ahorro del mes</div><div class="big ${ing-gas<0?'r':'g'}">${mny(ing-gas)}</div></div>
  <div class="card"><div class="mu">💵 En efectivo</div><div class="big">${mny(cashB)}</div></div>
  <div class="card"><div class="mu">🏦 En cuentas</div><div class="big bl">${mny(total-cashB)}</div></div></div>
- <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>Comportamiento del dinero</h3><div class="seg">${[7,30,90].map(d=>`<button class="${hr===d?'on':''}" onclick="hr=${d};render()">${d} d</button>`).join('')}</div></div><div class="mu">Saldo total día a día. Toca un punto.</div><div class="chart"><canvas id="ch"></canvas></div>${LG}</div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>Comportamiento del dinero</h3><span class="mu">← desliza</span></div><div class="mu">Semana actual. Desliza hacia la izquierda para ver semanas anteriores.</div><div class="chs" id="chs"><div class="chw"><canvas id="ch"></canvas></div></div>${LG}</div>
  <div class="card"><h3>Hoy y este mes</h3><div class="row"><div class="f">Gastos de hoy</div><b class="r">${mny(sum(exp(T),()=>1))}</b></div>
  <div class="row"><div class="f">Promedio diario</div><b>${mny(gas/days)}</b></div>
  <div class="row"><div class="f">Categoría con más gasto</div><b>${top?cinfo(top[0])[0]+' '+top[0]:'—'}</b></div>
  <div class="row"><div class="f">Vs. mismo período del mes anterior</div><b class="${gas>pg?'r':'g'}">${pg?((gas-pg)/pg*100).toFixed(0)+'%':'—'}</b></div></div>
  <div class="card" style="border-left:6px solid var(--o)"><h3>Gastos pequeños (≤ Bs ${SMALL})</h3><div class="mu">Compras cotidianas acumuladas</div><div class="row"><div class="f">Esta semana</div><b>${fmt(smw)}</b></div><div class="row"><div class="f">Este mes (${gas?(sum(sm,()=>1)/gas*100).toFixed(0):0}% del gasto)</div><b>${fmt(sum(sm,()=>1))}</b></div></div>
  <div class="card"><h3>Últimos movimientos</h3>${S.moves.length?[...S.moves].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6).map(movRow).join(''):'<p class="mu">Aún no registras nada. Toca + para empezar.</p>'}</div>`;homeChart()}
-function lineChart(el,labels,data){const n=data.length,avg=data.reduce((x,y)=>x+y,0)/(n||1),pc=data.map(v=>v>=avg?'#3D9297':'#A31B2E'),mx=Math.max(...data),mn=Math.min(...data);
- const lb={id:'lb',afterDatasetsDraw(c){if(hide)return;const x=c.ctx;x.save();x.font='700 11px Trebuchet MS,sans-serif';x.textAlign='center';c.getDatasetMeta(0).data.forEach((p,i)=>{const v=data[i];if(n>12&&!(v===mx||v===mn||i===n-1))return;x.fillStyle=pc[i];x.fillText(Math.abs(v)>=1000?(v/1000).toFixed(1)+'k':Math.round(v),p.x,v>=avg?p.y-9:p.y+18)});x.restore()}};
- return new Chart(el,{type:'line',plugins:[lb],data:{labels,datasets:[{label:'Saldo',data,borderColor:'#111',borderWidth:3,tension:0,fill:false,pointBackgroundColor:pc,pointBorderColor:pc,pointRadius:n>30?3:5,pointHoverRadius:8},{label:'Promedio',data:data.map(()=>avg),borderColor:'#92704F',borderDash:[7,5],borderWidth:2,pointRadius:0,fill:false}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:600},layout:{padding:{top:18,bottom:6}},interaction:{intersect:false,mode:'index'},plugins:{legend:{display:false},tooltip:{filter:t=>t.datasetIndex===0,callbacks:{label:c=>mny(c.raw)}}},scales:{x:{ticks:{maxTicksLimit:6},grid:{display:false}},y:{ticks:{display:!hide},grid:{color:'#0001'}}}}})}
-function homeChart(){const now=new Date(),days=[...Array(hr)].map((_,i)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-hr+1+i));
+function lineChart(el,labels,data,wide){const dk=document.documentElement.classList.contains('oscuro');const n=data.length,avg=data.reduce((x,y)=>x+y,0)/(n||1),pc=data.map(v=>v>=avg?'#3D9297':'#A31B2E'),mx=Math.max(...data),mn=Math.min(...data);
+ const lb={id:'lb',afterDatasetsDraw(c){if(hide)return;const x=c.ctx;x.save();x.font='700 11px Trebuchet MS,sans-serif';x.textAlign='center';c.getDatasetMeta(0).data.forEach((p,i)=>{const v=data[i];if(wide?(i>0&&v===data[i-1]):(n>12&&!(v===mx||v===mn||i===n-1)))return;x.fillStyle=pc[i];x.fillText(Math.abs(v)>=1000?(v/1000).toFixed(1)+'k':Math.round(v),p.x,v>=avg?p.y-9:p.y+18)});x.restore()}};
+ return new Chart(el,{type:'line',plugins:[lb],data:{labels,datasets:[{label:'Saldo',data,borderColor:dk?'#e5e7eb':'#111',borderWidth:3,tension:0,fill:false,pointBackgroundColor:pc,pointBorderColor:pc,pointRadius:wide||n<=30?5:3,pointHoverRadius:8},{label:'Promedio',data:data.map(()=>avg),borderColor:'#92704F',borderDash:[7,5],borderWidth:2,pointRadius:0,fill:false}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:600},layout:{padding:{top:18,bottom:6}},interaction:{intersect:false,mode:'index'},plugins:{legend:{display:false},tooltip:{filter:t=>t.datasetIndex===0,callbacks:{label:c=>mny(c.raw)}}},scales:{x:{ticks:wide?{autoSkip:false,maxRotation:0,font:{size:10}}:{maxTicksLimit:6},grid:{display:false}},y:{ticks:{display:!hide&&!wide},grid:{color:'#0001'}}}}})}
+function homeChart(){const hr=91,now=new Date(),days=[...Array(hr)].map((_,i)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-hr+1+i));
  const tot=S.accounts.reduce((x,y)=>x+bal(y),0),after=d=>S.moves.filter(m=>new Date(m.date)>=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)&&m.type!=='transferencia').reduce((x,m)=>x+(IN.includes(m.type)?m.amount:-m.amount),0);
- charts.push(lineChart($('#ch'),days.map(d=>d.getDate()+'/'+(d.getMonth()+1)),days.map(d=>tot-after(d))))}
+ charts.push(lineChart($('#ch'),days.map(d=>d.getDate()+'/'+(d.getMonth()+1)),days.map(d=>tot-after(d)),1));const b=$('#chs');b.scrollLeft=b.scrollWidth}
 /* ---------- Movimientos ---------- */
 function vMov(){let L=[...S.moves].sort((a,b)=>b.date.localeCompare(a.date)).filter(m=>(!q.type||m.type===q.type)&&(!q.cat||m.cat===q.cat)&&(!q.t||(m.desc+m.cat).toLowerCase().includes(q.t.toLowerCase())));
  let h='',last='';L.slice(0,150).forEach(m=>{const k=new Date(m.date).toLocaleDateString('es-BO',{month:'long',year:'numeric'});if(k!==last){h+=`<h3 style="margin-top:12px">${k}</h3>`;last=k}
@@ -102,7 +103,7 @@ function vStats(){$('#app').innerHTML=`<h2>ESTADÍSTICAS</h2>${perSel()}
  const sd=days.map(d=>run-after(d));
  charts.push(lineChart($('#c3'),days.map(d=>d.getDate()+'/'+(d.getMonth()+1)),sd));
  const dd=days.map(d=>sum(exp(S.moves),m=>dkey(new Date(m.date))===dkey(d))),mx=Math.max(...dd);
- charts.push(new Chart($('#c4'),{type:'bar',data:{labels:days.map(d=>d.getDate()),datasets:[{data:dd,backgroundColor:dd.map(v=>v===mx&&v>0?'#A31B2E':'#111'),borderRadius:4}]},options:{...opt,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)}}}}}))}
+ charts.push(new Chart($('#c4'),{type:'bar',data:{labels:days.map(d=>d.getDate()),datasets:[{data:dd,backgroundColor:dd.map(v=>v===mx&&v>0?'#A31B2E':(document.documentElement.classList.contains('oscuro')?'#cfd5db':'#111')),borderRadius:4}]},options:{...opt,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.raw)}}}}}))}
 /* ---------- Metas ---------- */
 function vMetas(){$('#app').innerHTML=`<h2>METAS DE AHORRO</h2>${S.goals.map(g=>{const p=Math.min(100,g.saved/g.target*100),mo=Math.max(1,Math.ceil((new Date(g.date)-new Date())/2.6e9));
  return `<div class="card"><h3>${esc(g.name)} ${g.demo?'<span class="chip">demo</span>':''}</h3><div class="mu">${fmt(g.saved)} de ${fmt(g.target)} · límite ${esc(g.date)}</div><div class="bar" style="margin:8px 0"><i style="width:${p}%;background:var(--g)"></i></div>
