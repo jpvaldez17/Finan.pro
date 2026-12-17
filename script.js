@@ -83,7 +83,7 @@ function vInicio(){const mr=range('month'),M=S.moves.filter(m=>inR(m,mr)),tr=ran
  <div class="card"><div class="mu">⬇️ Gastos del mes</div><div class="big r">${mny(gas)}</div></div>
  <div class="card"><div class="mu">🐷 Ahorro del mes</div><div class="big ${ing-gas<0?'r':'g'}">${mny(ing-gas)}</div></div>
  <div class="card"><div class="mu">💵 En efectivo</div><div class="big">${mny(cashB)}</div></div>
- <div class="card"><div class="mu">🏦 En cuentas</div><div class="big bl">${mny(total-cashB)}</div></div><div class="tools"><button class="tbtn" onclick="openCalc()">🧮 Calculadora</button><button class="tbtn" onclick="openChat()">🤖 Preguntar a IA</button></div></div>
+ <div class="card"><div class="mu">🏦 En cuentas</div><div class="big bl">${mny(total-cashB)}</div></div><div class="tools"><button class="tbtn ia" onclick="openChat()" aria-label="Preguntar a IA">🤖</button><button class="tbtn cal" onclick="openCalc()" aria-label="Calculadora">🧮</button></div></div>
  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>Comportamiento del dinero</h3><span class="mu">← desliza</span></div><div class="mu">Semana actual. Desliza hacia la izquierda para ver semanas anteriores.</div><div class="chs" id="chs"><div class="chw"><canvas id="ch"></canvas></div></div>${LG}</div>
  <div class="card"><h3>Hoy y este mes</h3><div class="row"><div class="f">Gastos de hoy</div><b class="r">${mny(sum(exp(T),()=>1))}</b></div>
  <div class="row"><div class="f">Promedio diario</div><b>${mny(gas/days)}</b></div>
@@ -139,9 +139,9 @@ function vMas(){const mr=range('month'),E=exp(S.moves.filter(m=>inR(m,mr))),bc={
  <div class="card"><h3>📏 Presupuestos del mes</h3>${Object.keys(CATS).map(c=>{const l=S.budgets[c],g=bc[c]||0,p=l?g/l*100:0,col=p>=100?'#A31B2E':p>=90?'#E88A19':p>=70?'#92704F':'#18A66A';
   return `<div style="margin:10px 0"><div class="row" style="border:0;padding:0"><div class="f">${cinfo(c)[0]} ${c} <span class="mu">${l?fmt(g)+' / '+fmt(l)+' · resta '+fmt(Math.max(0,l-g)):'sin límite'}</span></div><button class="btn sm" onclick="setBud('${c}')">Límite</button></div>${l?`<div class="bar"><i style="width:${Math.min(100,p)}%;background:${col}"></i></div><span class="mu">${p.toFixed(0)}%${p>=100?' · ¡límite superado!':p>=90?' · ¡alerta 90%!':p>=70?' · aviso 70%':''}</span>`:''}</div>`}).join('')}</div>
  <div class="card"><h3>🤖 Chat IA (local)</h3><div id="chat" class="mu" style="min-height:40px">Pregunta sobre tus datos: “¿cuánto gasté este mes?”, “¿en qué categoría gasto más?”, “gastos pequeños”, “¿qué días gasto más?”, “¿puedo ahorrar?”.</div><input id="cq" placeholder="Escribe tu pregunta" onkeydown="if(event.key==='Enter')ask()"><button class="btn sm" onclick="ask()">Preguntar</button></div>
- <h2 class="rs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9z"/></svg>Respaldo del avance</h2>
+ <h2 class="rs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9z"/></svg>Respaldo de datos financieros</h2>
   <div class="rsb"><button class="rb up" onclick="$('#imp').click()"><svg viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Cargar datos</button><button class="rb dn" onclick="backup()"><svg viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>Descargar datos</button></div><input id="imp" type="file" accept=".json" hidden onchange="imp(this.files[0])">
-  <p class="mu c">Los archivos se descargan y cargan en formato JSON (texto).</p>
+  <p class="mu c">Los archivos se descargan y cargan en formato JSON (texto).</p><div class="c"><button class="rb sm" onclick="csv()"><svg viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>Descargar CSV (para Excel)</button></div>
   <div class="rl"><b>Última carga</b><span>${fl('fp_ll','Sin cargas todavía')}</span></div><div class="rl"><b>Último respaldo</b><span>${fl('fp_lb','Sin respaldos todavía')}</span></div>
   ${S.demo?'<button class="btn sm" onclick="clearDemo()">Borrar datos demo</button>':''}<p class="mu c">Todo se guarda solo en este dispositivo. Sin bancos, sin credenciales.</p>`}
 function setBud(c){dlg(`<h3>Límite mensual: ${c}</h3><label>Bs (0 para quitar)</label><input id="bv" type="number" step="0.01" min="0" value="${S.budgets[c]||''}">`,()=>{const v=+$('#bv').value;if(v>0)S.budgets[c]=v;else delete S.budgets[c];save();render()})}
@@ -187,3 +187,9 @@ function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=
 function clearDemo(){if(!confirm('¿Borrar todos los datos de demostración?'))return;S.moves=S.moves.filter(m=>!m.demo);S.goals=S.goals.filter(g=>!g.demo);S.accounts.forEach(a=>a.initial=0);S.budgets={};S.demo=false;save();render()}
 /* ---------- inicio ---------- */
 (async()=>{S=await kv(0);if(!S){S=demo();await save()}navigator.storage?.persist?.();render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js')})();
+
+/* arrastrar hacia abajo para actualizar */
+(()=>{const m=$('#app'),p=document.createElement('div');p.id='ptr';p.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg>';document.body.append(p);let y0=null,d=0;
+m.addEventListener('touchstart',e=>{y0=m.scrollTop<=0?e.touches[0].clientY:null;d=0},{passive:true});
+m.addEventListener('touchmove',e=>{if(y0==null)return;if(m.scrollTop>0){y0=null;return}d=Math.max(0,e.touches[0].clientY-y0);p.style.opacity=Math.min(1,d/90);p.style.transform='translate(-50%,'+Math.min(d,140)*.6+'px) rotate('+d*3+'deg)'},{passive:true});
+m.addEventListener('touchend',()=>{if(y0!=null&&d>110){p.classList.add('spin');p.style.opacity=1;setTimeout(()=>location.reload(),250)}else{p.style.opacity=0;p.style.transform='translate(-50%,0)'}y0=null;d=0})})();
