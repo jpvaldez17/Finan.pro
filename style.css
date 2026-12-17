@@ -116,3 +116,8 @@ main{position:static!important;inset:auto!important;overflow:visible!important;o
 /* v14 */
 #lock{position:fixed;inset:0;z-index:3000;background:#000;display:grid;place-items:center;color:#fff}.lk{text-align:center;width:min(80vw,300px)}.lk h3{color:#fff;margin:6px 0}.pd{font-size:24px;letter-spacing:.2em;margin:14px 0;min-height:36px}
 .pk{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pk button{height:64px;border-radius:50%;background:#14171a;color:#fff;border:2px solid #cdd2d8;font:800 24px var(--f);box-shadow:0 0 10px rgba(205,210,216,.35)}.pk button[data-k=""]{visibility:hidden}
+
+/* v15 */
+.chw{width:900%!important}
+.obj{color:var(--br);font-weight:800;cursor:pointer}html.oscuro .obj{color:#d2a273}
+#qa{margin-bottom:6px}
