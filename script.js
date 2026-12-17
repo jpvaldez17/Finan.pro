@@ -234,3 +234,10 @@ function clearDemo(){if(!confirm('¿Borrar todos los datos de demostración?'))r
 addEventListener('popstate',()=>{const d=document.querySelector('dialog[open]');if(d){d.close();cush();return}
 if(tab!=='inicio'){go('inicio');cush();return}
 if(armed){history.back();return}armed=1;toast('Presiona atrás otra vez para salir');cush();setTimeout(()=>armed=0,2200)})})();
+
+/* arrastrar hacia abajo para actualizar (estilo del navegador; el nativo no funciona con encabezado fijo) */
+(()=>{const m=$('#app'),p=document.createElement('div');p.id='ptr';p.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg>';document.body.append(p);let y0=null,d=0,busy=0;
+const put=(y,o,r)=>{p.style.opacity=o;p.style.transform='translate(-50%,'+y+'px) rotate('+r+'deg)'};
+m.addEventListener('touchstart',e=>{y0=!busy&&m.scrollTop<=0?e.touches[0].clientY:null;d=0},{passive:true});
+m.addEventListener('touchmove',e=>{if(y0==null)return;if(m.scrollTop>0){y0=null;put(0,0,0);return}d=Math.max(0,e.touches[0].clientY-y0);put(Math.min(d*.5,70),Math.min(1,d/70),d*2.5)},{passive:true});
+m.addEventListener('touchend',()=>{if(y0!=null&&d>150){busy=1;p.classList.add('spin');put(60,1,0);setTimeout(()=>location.reload(),450)}else put(0,0,0);y0=null;d=0})})();

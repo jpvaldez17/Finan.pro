@@ -86,3 +86,8 @@ main{overscroll-behavior:auto}
 .tbtn .ei svg{stroke-width:1.5}
 .cm{padding:8px 12px;border-radius:14px;margin:6px 0;line-height:1.4;font-size:14px}.cm.u{background:var(--tq);color:#fff;margin-left:18%;text-align:right}.cm.a{background:var(--ln);color:var(--tx);margin-right:4%}
 .chips2{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chips2 button{border:2px solid var(--tq);background:none;color:var(--tx);border-radius:99px;padding:5px 11px;font:700 12px var(--f)}
+
+/* v10: sin movimiento nativo (el encabezado no baja) + indicador de actualizar */
+html,body,main{overscroll-behavior:none}
+#ptr{position:fixed;left:50%;top:calc(var(--hh,150px) - 34px);width:42px;height:42px;border:0;background:#fff;color:#444;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.4);transform:translate(-50%,0);opacity:0;z-index:3;display:grid;place-items:center;pointer-events:none;transition:opacity .15s,transform .2s}
+#ptr svg{width:22px;height:22px}#ptr.spin svg{animation:sp .8s linear infinite}
